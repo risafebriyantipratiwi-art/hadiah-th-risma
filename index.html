@@ -1,0 +1,152 @@
+ <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ketok Kuenya!</title>
+    <!-- Library Efek Kertas Warna-warni -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #333;
+            -webkit-user-select: none; /* Biar ga gampang ke-blok pas di-tap cepet */
+            user-select: none;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 85%;
+            max-width: 360px;
+        }
+        /* Efek Kue bergoyang */
+        .cake-target {
+            font-size: 80px;
+            margin: 20px 0;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.1s ease;
+        }
+        .cake-target:active {
+            transform: scale(0.8) rotate(-10deg);
+        }
+        .btn-tap {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 25px;
+            width: 100%;
+            box-shadow: 0 5px 10px rgba(255, 71, 87, 0.3);
+        }
+        #timer, #score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ff4757;
+        }
+        /* Box ucapan disembunyikan dulu */
+        #ucapan-box {
+            display: none;
+            animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- SEBELUM MAIN -->
+        <div id="start-box">
+            <h2 style="color: #ff4757; margin-top: 0;">🎂 TANTANGAN ULTAH! 🎂</h2>
+            <p>Hancurkan kue ini dengan cara mengetuknya sebanyak <b>15 kali</b> dalam waktu <b>5 detik</b> buat buka ucapan rahasia!</p>
+            <div class="cake-target" style="font-size: 50px;">🎂</div>
+            <button class="btn-tap" onclick="mulaiGame()">MULAI SEKARANG</button>
+        </div>
+
+        <!-- PAS MAIN -->
+        <div id="game-box" style="display: none;">
+            <h3 style="margin: 0;">KETOK KUENYA! 🔥</h3>
+            <p>Sisa Waktu: <span id="timer">5</span> detik</p>
+            
+            <!-- Target yang harus di ketok di HP -->
+            <div id="cake" class="cake-target" onclick="ketokKue()">🎂</div>
+            
+            <p>Ketukan: <span id="score">0</span> / 15</p>
+        </div>
+
+        <!-- PAS MENANG (UCAPAN) -->
+        <div id="ucapan-box">
+            <h1 style="font-size: 55px; margin: 0;">🎉🥳🎁</h1>
+            <h2 style="color: #ff4757; margin: 10px 0;">HAPPY BIRTHDAY!</h2>
+            <p style="font-size: 16px; line-height: 1.6; color: #444;">
+                <b>Selamat ulang tahun teh rismaa!</b><br>
+                maap yaaa, baru sempet buatt ini hehe. Semoga dengan bertambahnya usia teteh, makin bertambah juga rezeki, kesehatan, kebahagiaan, dan keberkahan hidup teteh yaa! nanti kita nginep lagi disukamaju kayanya aku bakal sering disukamaju nanti dikabarin lagi dehh.. Sukses terus ya!
+            </p>
+            <p style="font-weight: bold; color: #ff4757; font-size: 13px;">*dari aku yg lucu itu gening*</p>
+        </div>
+    </div>
+
+    <script>
+        let skor = 0;
+        let waktu = 5;
+        let gameMulai = false;
+        let timerInterval;
+
+        function mulaiGame() {
+            document.getElementById('start-box').style.display = 'none';
+            document.getElementById('game-box').style.display = 'block';
+            gameMulai = true;
+            
+            // Hitung mundur waktu
+            timerInterval = setInterval(() => {
+                waktu--;
+                document.getElementById('timer').innerText = waktu;
+                
+                if (waktu <= 0) {
+                    clearInterval(timerInterval);
+                    if (skor < 15) {
+                        alert("yahhh waktunya habis! Jempol teteh kurang gercep ih, coba refresh layarnya buat ulang lagi!");
+                        location.reload();
+                    }
+                }
+            }, 1000);
+        }
+
+        function ketokKue() {
+            if (!gameMulai) return;
+            
+            skor++;
+            document.getElementById('score').innerText = skor;
+
+            if (skor >= 15) {
+                clearInterval(timerInterval);
+                // Menang! Tampilkan ucapan + confetti cetar
+                document.getElementById('game-box').style.display = 'none';
+                document.getElementById('ucapan-box').style.display = 'block';
+
+                // Efek kembang api kertas di layar HP
+                let end = Date.now() + (4 * 1000);
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0, y: 0.8 } });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1, y: 0.8 } });
+                    if (Date.now() < end) { requestAnimationFrame(frame); }
+                }());
+            }
+        }
+    </script>
+</body>
+</html>
